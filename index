@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <base target="_self">
+  <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <style>
@@ -1219,50 +1219,6 @@
   </div>
 </div>
 
-<script>
-/* GitHub Pages bridge: ganti URL di bawah dengan URL Web App Apps Script UT PARTS MOBILE. */
-window.RPS_API_URL = window.RPS_API_URL || "PASTE_URL_WEB_APP_APPS_SCRIPT_DI_SINI";
-(function () {
-  var successHandler = null;
-  var failureHandler = null;
-  function invoke(method, args) {
-    var endpoint = window.RPS_API_URL;
-    if (!endpoint || endpoint.indexOf("PASTE_URL_") === 0) {
-      var err = new Error("URL backend Apps Script belum diatur. Isi RPS_API_URL pada index.html.");
-      if (failureHandler) failureHandler(err); else console.error(err);
-      return;
-    }
-    var callbackName = "__rpsJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-    var payload = encodeURIComponent(JSON.stringify({ method: method, args: args }));
-    var script = document.createElement("script");
-    var finished = false;
-    var timer = setTimeout(function () { finish(new Error("Backend tidak merespons. Periksa URL Apps Script dan deployment.")); }, 30000);
-    function finish(error, result) {
-      if (finished) return; finished = true; clearTimeout(timer);
-      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
-      if (script.parentNode) script.parentNode.removeChild(script);
-      if (error) { if (failureHandler) failureHandler(error); else console.error(error); }
-      else if (successHandler) successHandler(result);
-    }
-    window[callbackName] = function (result) { finish(null, result); };
-    script.onerror = function () { finish(new Error("Gagal menghubungi backend Apps Script.")); };
-    script.src = endpoint + (endpoint.indexOf("?") >= 0 ? "&" : "?") + "api=1&payload=" + payload + "&callback=" + callbackName;
-    document.head.appendChild(script);
-  }
-  var runner = {};
-  runner.withSuccessHandler = function (fn) { successHandler = fn; return runner; };
-  runner.withFailureHandler = function (fn) { failureHandler = fn; return runner; };
-  window.google = window.google || {};
-  window.google.script = window.google.script || {};
-  window.google.script.run = new Proxy(runner, {
-    get: function (target, prop) {
-      if (prop in target) return target[prop];
-      if (typeof prop === "string") return function () { invoke(prop, Array.prototype.slice.call(arguments)); };
-      return undefined;
-    }
-  });
-})();
-</script>
 <script>
   let currentToken = sessionStorage.getItem("ut_token") || "";
   let currentUser = null;
